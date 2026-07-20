@@ -1,4 +1,4 @@
- 
+this absolute idiot bullshit is for my sec 2 computing final project don't even joke lad 
 
 
 > Open this page at [https://peanuttheseal.github.io/computing-final-project/](https://peanuttheseal.github.io/computing-final-project/)
