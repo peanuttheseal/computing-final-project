@@ -2,24 +2,38 @@
 let player_sprite : Sprite = null
 let choice = ""
 let player_name = ""
+let game_started = false
+let title_prompt = textsprite.create("", 0, 0)
+//  Initialize with actual TextSprite
+title_prompt.destroy()
+//  Immediately destroy the dummy
 function show_title_screen() {
-    scene.setBackgroundImage(assets.image`cover_art`)
-    //  Title art is a placeholder for Joanna's eventual screen
-    story.printText(`
-            Insert smart title here
-            [Press A to Start]
-            `, 80, 60, 1, 15)
-    gameSetup()
+    
+    scene.setBackgroundImage(assets.image`absolute_cynema`)
+    //  Now reassign it - MakeCode knows it's a TextSprite
+    title_prompt = textsprite.create("Press A to start", 0, 1)
+    title_prompt.setPosition(80, 110)
 }
 
+//  Listen for the A button press to advance the title screen
+//  Start the game narrative!
+controller.A.onEvent(ControllerButtonEvent.Pressed, function on_a_pressed() {
+    
+    if (!game_started) {
+        game_started = true
+        title_prompt.destroy()
+        //  Remove the text from the screen
+        gameSetup()
+    }
+    
+})
 function introScene() {
     
-    scene.setBackgroundColor(2)
-    //  Placeholder background above, to replace with Joanna's background image later)
     story.printCharacterText("Well, well! Thank you for coming, uh...")
     player_name = game.askForString("[It seems your client has forgotten your name. Wow.]")
-    story.printCharacterText("Right, thank you," + player_name + " for coming!")
+    story.printCharacterText("Right, thank you, " + player_name + " for coming!")
     story.printCharacterText("I'll just go over what you gotta do today.")
+    scene.setBackgroundImage(assets.image`GRASS`)
     story.printCharacterText("You should have your tools with you, right? Just slash at the ghosts when you see 'em.")
     story.printCharacterText("Should be able ta' get your tools by hitting B")
     story.printCharacterText("They're pretty toxic, though. Run through them and I'm afraid you'll lose your soul.")
@@ -32,13 +46,11 @@ function introScene() {
         story.printCharacterText("We'll just say I have a lot of experience.")
         story.printCharacterText("*clears throat* Now, you've gotten the task proper, yeah?")
         story.printCharacterText("Just clear out the ghosts in the living room first. They're nasty.")
-        //  Dialogue finishes, moves straight to gameplay map
         start_gameplay()
     } else if (choice == "Nah, I got this.") {
         story.printCharacterText("Marvellous! You're quite the fast learner, " + player_name)
         story.printCharacterText("Now, you've gotten the task proper, yeah?")
         story.printCharacterText("Just clear out the ghosts in the living room first. They're nasty.")
-        //  Dialogue finishes, moves straight to gameplay map
         start_gameplay()
     }
     
@@ -56,10 +68,7 @@ function introduction() {
 
 function start_gameplay() {
     
-    tiles.setTilemap(tilemap`
-        level1
-        `)
-    //  Tilemap is a placeholder for Venice's eventual living room tilemap
+    tiles.setTilemap(tilemap`level1`)
     player_sprite = sprites.create(img`
             . . . . . . f f f f . . . . . .
             . . . . f f f 2 2 f f f . . . .
@@ -76,16 +85,14 @@ function start_gameplay() {
             . . . . f f f f f f f f . . . .
             . . . . . f f . . f f . . . . .
             `, SpriteKind.Player)
-    //  Allow the player to walk around and make the camera follow them
     controller.moveSprite(player_sprite, 100, 100)
     scene.cameraFollowSprite(player_sprite)
 }
 
 function gameSetup() {
-    //  Make sure audio and text pause systems boot up properly
     story.setSoundEnabled(true)
     story.setPagePauseLength(10000, 20000)
-    //  Start the actual narrative
+    scene.setBackgroundImage(assets.image`gigachad_squidward`)
     introduction()
 }
 
