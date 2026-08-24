@@ -1,95 +1,255 @@
-# A LOT OF VARIABLES
+# Create unique kinds for projectiles and items
+EnemyAttack = SpriteKind.create()
+ItemKind = SpriteKind.create()
 
-from typing import Optional
+# Game State Variables
+in_battle = False
+saved_x = 0
+saved_y = 0
+ghost: Sprite = None
+ghost_hp = 5
+is_boss = False
+has_crowbar = False
+crowbar_item: Sprite = None
+liquorice_item: Sprite = None
+MAX_HP = 5
 
-player_sprite: Sprite = None
-choice = ""
-player_name = ""
-game_started = False
-title_prompt = textsprite.create("", 0, 0)  # Initialize with actual TextSprite
-title_prompt.destroy()  # Immediately destroy the dummy
+# Set up Player Life (Hearts display in top-left corner)
+info.set_life(MAX_HP)
 
-def show_title_screen():
-    global title_prompt
-    scene.set_background_image(assets.image("""absolute_cynema"""))
+# Overworld starts with White Background (Color 1)
+scene.set_background_color(1)
+
+# Overworld Player Setup
+hero = sprites.create(img("""
+    . . . . . . . .
+    . . 2 2 2 2 . .
+    . . 2 2 2 2 . .
+    . . . . . . . .
+"""), SpriteKind.player)
+controller.move_sprite(hero)
+
+# Spawn Crowbar Item (Left side)
+crowbar_item = sprites.create(img("""
+    . . . . . . . c
+    . . . . . . c c
+    . . . . . c c .
+    . . . . c c . .
+    . . . c c . . .
+    c c c c . . . .
+    c . . . . . . .
+"""), ItemKind)
+crowbar_item.set_position(40, 60)
+
+# Spawn Liquorice Healing Item (Right side)
+liquorice_item = sprites.create(img("""
+    . . . . . . . .
+    . . f f f f . .
+    . . f 3 3 f . .
+    . . f f f f . .
+    . . f 3 3 f . .
+    . . f f f f . .
+    . . . . . . . .
+    . . . . . . . .
+"""), ItemKind)
+liquorice_item.set_position(120, 60)
+
+# Smooth color palette fade functions
+def fade_to_black():
+    colors = [1, 11, 9, 8, 12, 15]
+    for c in colors:
+        scene.set_background_color(c)
+        pause(50)
+
+def fade_to_white():
+    colors = [15, 12, 8, 9, 11, 1]
+    for c in colors:
+        scene.set_background_color(c)
+        pause(50)
+
+def start_battle(force_boss):
+    global in_battle, saved_x, saved_y, ghost, ghost_hp, is_boss, crowbar_item, liquorice_item
+    in_battle = True
     
-    # Now reassign it - MakeCode knows it's a TextSprite
-    title_prompt = textsprite.create("Press A to start", 0, 1)
-    title_prompt.set_position(80, 110)
+    # Hide overworld items during battle
+    if crowbar_item != None:
+        crowbar_item.set_flag(SpriteFlag.INVISIBLE, True)
+    if liquorice_item != None:
+        liquorice_item.set_flag(SpriteFlag.INVISIBLE, True)
+    
+    # Save location & pause controls during fade
+    saved_x = hero.x
+    saved_y = hero.y
+    controller.move_sprite(hero, 0, 0)
+    
+    # Gradual palette fade from White to Black
+    fade_to_black()
+    
+    # Move hero into battle arena position
+    hero.set_position(80, 100)
+    controller.move_sprite(hero)
+    
+    # Determine if standard ghost or miniboss ghost
+    if force_boss:
+        is_boss = True
+    else:
+        is_boss = Math.percent_chance(5)
+    
+    if is_boss:
+        ghost_hp = 10
+        ghost = sprites.create(img("""
+            . . . . 1 1 1 1 1 1 1 1 . . . .
+            . . . 1 1 1 1 1 1 1 1 1 1 . . .
+            . . 1 1 1 1 1 1 1 1 1 1 1 1 . .
+            . 1 1 2 2 1 1 1 1 1 1 2 2 1 1 .
+            . 1 1 1 2 2 1 1 1 1 2 2 1 1 1 .
+            1 1 1 1 f f 1 1 1 1 f f 1 1 1 1
+            1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+            1 1 1 1 1 1 1 2 2 1 1 1 1 1 1 1
+            1 1 1 1 1 1 2 2 2 2 1 1 1 1 1 1
+            1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+            1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+            1 1 1 . 1 1 1 1 1 1 1 1 . 1 1 1
+            1 1 . . . 1 1 1 1 1 1 . . . 1 1
+            1 . . . . . 1 1 1 1 . . . . . 1
+        """), SpriteKind.enemy)
+        ghost.say("MINIBOSS HP: " + str(ghost_hp))
+    else:
+        ghost_hp = 5
+        ghost = sprites.create(img("""
+            . . . 1 1 1 1 1 1 1 1 . . .
+            . . 1 1 1 1 1 1 1 1 1 1 . .
+            . 1 1 1 1 1 1 1 1 1 1 1 1 .
+            . 1 1 f 1 1 1 1 1 1 f 1 1 .
+            1 1 1 f 1 1 1 1 1 1 f 1 1 1
+            1 1 1 1 1 1 1 1 1 1 1 1 1 1
+            1 1 1 1 1 1 1 1 1 1 1 1 1 1
+            1 1 1 1 1 1 1 1 1 1 1 1 1 1
+            1 1 1 1 1 1 1 1 1 1 1 1 1 1
+            1 1 1 1 1 1 1 1 1 1 1 1 1 1
+            1 1 1 . 1 1 1 1 1 1 . 1 1 1
+            1 1 . . . 1 1 1 1 1 1 . . . 1 1
+            1 . . . . . 1 1 . . . . . 1
+        """), SpriteKind.enemy)
+        ghost.say("HP: " + str(ghost_hp))
+        
+    ghost.set_position(80, 30)
 
-# Listen for the A button press to advance the title screen
+def end_battle():
+    global in_battle, ghost, crowbar_item, liquorice_item
+    
+    if ghost != None:
+        ghost.say("")
+    
+    controller.move_sprite(hero, 0, 0)
+    
+    # Gradual palette fade back to White
+    fade_to_white()
+    
+    # Restore overworld items if not picked up yet
+    if crowbar_item != None:
+        crowbar_item.set_flag(SpriteFlag.INVISIBLE, False)
+    if liquorice_item != None:
+        liquorice_item.set_flag(SpriteFlag.INVISIBLE, False)
+    
+    hero.set_position(saved_x, saved_y)
+    controller.move_sprite(hero)
+    in_battle = False
+
+# Ghost Attack Loop
+def on_ghost_attack():
+    global in_battle, ghost, is_boss
+    if in_battle and ghost != None:
+        bullet_speed = 75 if is_boss else 50
+        eball = sprites.create_projectile_from_sprite(
+            img("""
+                . 2 2 .
+                2 2 2 2
+                2 2 2 2
+                . 2 2 .
+            """), ghost, 0, bullet_speed
+        )
+        eball.set_kind(EnemyAttack)
+
+game.on_update_interval(1000, on_ghost_attack)
+
+# Press A: Shoot in battle OR interact with overworld items
 def on_a_pressed():
-    global game_started
-    if not game_started:
-        game_started = True
-        title_prompt.destroy() # Remove the text from the screen
-        gameSetup()            # Start the game narrative!
+    global in_battle, has_crowbar, crowbar_item, liquorice_item, MAX_HP
+    if in_battle:
+        if has_crowbar:
+            # Crowbar Wave Projectile
+            sprites.create_projectile_from_sprite(
+                img("""
+                    . . 5 5 5 5 5 5 5 5 5 5 . .
+                    . 5 5 5 5 5 5 5 5 5 5 5 5 .
+                    5 5 5 5 5 5 5 5 5 5 5 5 5 5
+                    . . . . . . . . . . . . . .
+                """), hero, 0, -100
+            )
+        else:
+            # Standard Projectile
+            sprites.create_projectile_from_sprite(
+                img("""
+                    . 5 5 .
+                    5 5 5 5
+                    5 5 5 5
+                    . 5 5 .
+                """), hero, 0, -100
+            )
+    else:
+        # Overworld Item Pickups
+        if crowbar_item != None and hero.overlaps_with(crowbar_item):
+            has_crowbar = True
+            sprites.destroy(crowbar_item)
+            crowbar_item = None
+            hero.say("Got Crowbar!", 1000)
+            
+        elif liquorice_item != None and hero.overlaps_with(liquorice_item):
+            info.set_life(MAX_HP)
+            sprites.destroy(liquorice_item)
+            liquorice_item = None
+            hero.say("Full HP Restored!", 1000)
 
 controller.A.on_event(ControllerButtonEvent.PRESSED, on_a_pressed)
 
-def introScene():
-    global player_name, choice
-    story.print_character_text("Well, well! Thank you for coming, uh...")
-    player_name = game.ask_for_string("[It seems your client has forgotten your name. Wow.]")
-    story.print_character_text("Right, thank you, " + player_name + " for coming!")
-    story.print_character_text("I'll just go over what you gotta do today.")
-    scene.set_background_image(assets.image("""GRASS"""))
-    story.print_character_text("You should have your tools with you, right? Just slash at the ghosts when you see 'em.")
-    story.print_character_text("Should be able ta' get your tools by hitting B")
-    story.print_character_text("They're pretty toxic, though. Run through them and I'm afraid you'll lose your soul.")
-    story.print_character_text("That should be it, yeah? Questions?")
-    story.show_player_choices("How do you know they're toxic?", "Nah, I got this.")
-    choice = story.get_last_answer()
-    if choice == "How do you know they're toxic?":
-        story.print_character_text("Oh!")
-        story.print_character_text("Um.")
-        story.print_character_text("We'll just say I have a lot of experience.")
-        story.print_character_text("*clears throat* Now, you've gotten the task proper, yeah?")
-        story.print_character_text("Just clear out the ghosts in the living room first. They're nasty.")
-        start_gameplay()
-    elif choice == "Nah, I got this.":
-        story.print_character_text("Marvellous! You're quite the fast learner, " + player_name)
-        story.print_character_text("Now, you've gotten the task proper, yeah?")
-        story.print_character_text("Just clear out the ghosts in the living room first. They're nasty.")
-        start_gameplay()
+# Player hits Ghost
+def on_ghost_hit(enemy_sprite, proj_sprite):
+    global ghost_hp, is_boss
+    sprites.destroy(proj_sprite)
+    ghost_hp -= 1
+    
+    if ghost_hp > 0:
+        prefix = "MINIBOSS HP: " if is_boss else "HP: "
+        ghost.say(prefix + str(ghost_hp))
+        scene.camera_shake(2, 100)
+    else:
+        sprites.destroy(enemy_sprite, effects.disintegrate, 500)
+        pause(600)
+        end_battle()
 
-def introduction():
-    scene.set_background_color(15)
-    game.set_dialog_text_color(15)
-    story.print_character_text("You're not sure how you ended up here.")
-    story.print_character_text("Oh, right. Your overdue rent.")
-    story.print_character_text("Unemployment and, well, brokeness has brought you to new lows.")
-    story.print_character_text("Which is how you ended up here.")
-    introScene()
+sprites.on_overlap(SpriteKind.enemy, SpriteKind.projectile, on_ghost_hit)
 
-def start_gameplay():
-    global player_sprite
-    tiles.set_tilemap(tilemap("""level1"""))
-    player_sprite = sprites.create(img("""
-            . . . . . . f f f f . . . . . .
-            . . . . f f f 2 2 f f f . . . .
-            . . . f f 2 2 2 2 2 2 f f . . .
-            . . f f d d d d d d d d f f . .
-            . . f d d f d d d d f d d f . .
-            . . f d d f d d d d f d d f . .
-            . . f d d d d d d d d d d f . .
-            . . . f d d d d d d d d f . . .
-            . . . . f f f f f f f f . . . .
-            . . . . f 2 2 2 2 2 2 f . . . .
-            . . . . f 2 2 2 2 2 2 f . . . .
-            . . . . f 2 2 2 2 2 2 f . . . .
-            . . . . f f f f f f f f . . . .
-            . . . . . f f . . f f . . . . .
-            """),
-        SpriteKind.player)
-    controller.move_sprite(player_sprite, 100, 100)
-    scene.camera_follow_sprite(player_sprite)
+# Player hit by Ghost projectile -> Deduct 1 Heart
+def on_player_hit(hero_sprite, attack_sprite):
+    sprites.destroy(attack_sprite)
+    info.change_life_by(-1)
+    scene.camera_shake(3, 150)
 
-def gameSetup():
-    story.set_sound_enabled(True)
-    story.set_page_pause_length(10000, 20000)
-    scene.set_background_image(assets.image("""gigachad_squidward"""))
-    introduction()
+sprites.on_overlap(SpriteKind.player, EnemyAttack, on_player_hit)
 
-# Start the game from the absolute beginning: the title screen!
-show_title_screen()
+# Press B (X / S key) -> Standard Battle Trigger
+def on_b_pressed():
+    global in_battle
+    if not in_battle:
+        start_battle(False)
+
+controller.B.on_event(ControllerButtonEvent.PRESSED, on_b_pressed)
+
+# Press Menu (Enter key) -> Dev Shortcut to Force Miniboss Battle
+def on_menu_pressed():
+    global in_battle
+    if not in_battle:
+        start_battle(True)
+
+controller.menu.on_event(ControllerButtonEvent.PRESSED, on_menu_pressed)

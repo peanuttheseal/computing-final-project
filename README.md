@@ -1,7 +1,7 @@
-this absolute idiot bullshit is for my sec 2 computing final project don't even joke lad 
+ 
 
 
-> Open this page at [https://peanuttheseal.github.io/computing-final-project/](https://peanuttheseal.github.io/computing-final-project/)
+> Open this page at [https://peanuttheseal.github.io/testing-combat/](https://peanuttheseal.github.io/testing-combat/)
 
 ## Use as Extension
 
@@ -10,7 +10,7 @@ This repository can be added as an **extension** in MakeCode.
 * open [https://arcade.makecode.com/](https://arcade.makecode.com/)
 * click on **New Project**
 * click on **Extensions** under the gearwheel menu
-* search for **https://github.com/peanuttheseal/computing-final-project** and import
+* search for **https://github.com/peanuttheseal/testing-combat** and import
 
 ## Edit this project
 
@@ -18,7 +18,7 @@ To edit this repository in MakeCode.
 
 * open [https://arcade.makecode.com/](https://arcade.makecode.com/)
 * click on **Import** then click on **Import URL**
-* paste **https://github.com/peanuttheseal/computing-final-project** and click import
+* paste **https://github.com/peanuttheseal/testing-combat** and click import
 
 #### Metadata (used for search, rendering)
 

@@ -1,10 +1,8 @@
 {
-    "name": "computing final project",
+    "name": "test test test test test test",
     "description": "",
     "dependencies": {
-        "device": "*",
-        "arcade-story": "github:microsoft/arcade-storytelling#v1.0.3",
-        "arcade-text": "github:microsoft/arcade-text#v1.3.0"
+        "device": "*"
     },
     "files": [
         "main.blocks",
