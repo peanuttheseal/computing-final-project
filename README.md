@@ -1,4 +1,4 @@
-this absolute idiot bullshit is for my sec 2 computing final project don't even joke lad 
+this absolute insanity is for my sec 2 computing final project don't even joke lad 
 
 REFER TO THE WORKING DOCUMENT FOR THE PYTHON CODE NEEDED TO MAKE BACKGROUNDS.
 
