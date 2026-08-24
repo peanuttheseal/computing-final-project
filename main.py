@@ -9,13 +9,15 @@ game_started = False
 title_prompt = textsprite.create("", 0, 0)  # Initialize with actual TextSprite
 title_prompt.destroy()  # Immediately destroy the dummy
 
-def show_title_screen():
-    global title_prompt
-    scene.set_background_image(assets.image("""absolute_cynema"""))
+
+
+# def show_title_screen():
+    # global title_prompt
+   #  scene.set_background_image(assets.image("""absolute_cynema"""))
     
     # Now reassign it - MakeCode knows it's a TextSprite
-    title_prompt = textsprite.create("Press A to start", 0, 1)
-    title_prompt.set_position(80, 110)
+    # title_prompt = textsprite.create("Press A to start", 0, 1)
+   #  title_prompt.set_position(80, 110)
 
 # Listen for the A button press to advance the title screen
 def on_a_pressed():
