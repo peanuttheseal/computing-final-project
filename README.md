@@ -1,5 +1,6 @@
 this absolute idiot bullshit is for my sec 2 computing final project don't even joke lad 
 
+REFER TO THE WORKING DOCUMENT FOR THE PYTHON CODE NEEDED TO MAKE BACKGROUNDS.
 
 > Open this page at [https://peanuttheseal.github.io/computing-final-project/](https://peanuttheseal.github.io/computing-final-project/)
 
